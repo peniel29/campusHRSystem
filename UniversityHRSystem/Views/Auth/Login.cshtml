@@ -1,0 +1,123 @@
+﻿@model CampusHRSystem.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-lg mt-5">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center font-weight-light my-2">
+                        <i class="bi bi-lock"></i> Admin Login
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Display ViewBag Error Messages -->
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> @ViewBag.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <!-- Display TempData Success Messages -->
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <!-- Display TempData Error Messages -->
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Login" method="post" id="loginForm">
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Username" class="form-control" placeholder="Username" required />
+                            <label asp-for="Username"></label>
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Password" type="password" class="form-control" placeholder="Password" required />
+                            <label asp-for="Password"></label>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg" id="loginBtn">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <div class="small">
+                            <a href="@Url.Action("Index", "Home")">
+                                <i class="bi bi-house"></i> Home Page
+                            </a>
+                        </div>
+                        <div class="small">
+                            <a href="@Url.Action("Register", "Auth")">First-time setup? Create admin account</a>
+                        </div>
+                       
+                    </div>
+                </div>
+                <div class="card-footer text-center py-3">
+                    <div class="small text-muted">
+                        Campus HR System &copy; @DateTime.Now.Year
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function() {
+            // Clear error messages when user starts typing
+            $('input').on('input', function() {
+                $(this).siblings('.text-danger').text('');
+            });
+
+            // Form submission handling
+            $('#loginForm').on('submit', function(e) {
+                if ($('#loginForm')[0].checkValidity()) {
+                    $('#loginBtn').prop('disabled', true);
+                    $('#loginBtn').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Logging in...');
+                }
+            });
+
+            // Auto focus on first input field
+            $('#Username').focus();
+
+            // Auto-dismiss alerts after 5 seconds
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+    </script>
+}

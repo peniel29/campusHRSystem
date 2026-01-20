@@ -1,0 +1,868 @@
+﻿@{
+    ViewData["Title"] = "Campus HR System";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <h1 class="display-4 fw-bold mb-4 text-primary">
+                    <span class="d-block">Welcome to</span>
+                    <span class="text-gradient">Campus HR System</span>
+                </h1>
+                <p class="lead mb-4">
+                    A comprehensive Human Resource Management System designed specifically for educational institutions.
+                    Streamline your HR processes, manage academic units efficiently, and empower your staff with our
+                    intuitive, secure platform.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="@Url.Action("Login", "Auth")" class="btn btn-primary btn-lg px-4 py-3 shadow-lg">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Admin Login
+                    </a>
+                    <a href="#features" class="btn btn-outline-primary btn-lg px-4 py-3">
+                        <i class="bi bi-info-circle me-2"></i> Explore Features
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image position-relative">
+                    <div class="floating-shapes">
+                        <div class="shape shape-1"></div>
+                        <div class="shape shape-2"></div>
+                        <div class="shape shape-3"></div>
+                    </div>
+                    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                        <div class="card-body p-4">
+                            <div class="dashboard-preview">
+                                <div class="preview-header bg-gradient-primary p-3 rounded-top">
+                                    <div class="d-flex align-items-center">
+                                        <div class="preview-logo bg-white rounded-circle p-2 me-3">
+                                            <i class="bi bi-building-gear text-primary fs-4"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="text-white mb-0">Live System Statistics</h5>
+                                            <small class="text-white-50">Real-time data from database</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="preview-content p-3">
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-6">
+                                            <div class="stat-card bg-light p-3 rounded-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="stat-icon bg-primary text-white rounded-circle p-2 me-3">
+                                                        <i class="bi bi-building"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">Academic Units</h6>
+                                                        <h4 class="mb-0 fw-bold text-primary" id="totalAcademicUnits">
+                                                            @ViewBag.Stats?.TotalAcademicUnits
+                                                        </h4>
+                                                        <small class="text-muted" id="activeAcademicUnits">
+                                                            @ViewBag.Stats?.ActiveAcademicUnits Active
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="stat-card bg-light p-3 rounded-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="stat-icon bg-success text-white rounded-circle p-2 me-3">
+                                                        <i class="bi bi-people"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">HR Employees</h6>
+                                                        <h4 class="mb-0 fw-bold text-success" id="totalHREmployees">
+                                                            @ViewBag.Stats?.TotalHREmployees
+                                                        </h4>
+                                                        <small class="text-muted" id="activeHREmployees">
+                                                            @ViewBag.Stats?.ActiveHREmployees Active
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="quick-actions">
+                                        <h6 class="mb-3">Quick Actions</h6>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <a href="@Url.Action("Login", "Auth")" class="text-decoration-none">
+                                                    <div class="action-btn bg-light p-2 rounded text-center">
+                                                        <i class="bi bi-person-plus text-primary d-block fs-4 mb-1"></i>
+                                                        <small>Add Employee</small>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="col-6">
+                                                <a href="@Url.Action("Login", "Auth")" class="text-decoration-none">
+                                                    <div class="action-btn bg-light p-2 rounded text-center">
+                                                        <i class="bi bi-building-add text-success d-block fs-4 mb-1"></i>
+                                                        <small>Add Unit</small>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="col-6 mt-2">
+                                                <a href="@Url.Action("Login", "Auth")" class="text-decoration-none">
+                                                    <div class="action-btn bg-light p-2 rounded text-center">
+                                                        <i class="bi bi-speedometer2 text-info d-block fs-4 mb-1"></i>
+                                                        <small>Dashboard</small>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="col-6 mt-2">
+                                                <button type="button" onclick="refreshStats()" class="action-btn bg-light p-2 rounded text-center border-0 w-100">
+                                                    <i class="bi bi-arrow-clockwise text-warning d-block fs-4 mb-1"></i>
+                                                    <small>Refresh Stats</small>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 text-center">
+                                        <small class="text-muted" id="lastUpdated">
+                                            Last updated: @DateTime.Now.ToString("yyyy-MM-dd HH:mm")
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features-section py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Powerful Features</h2>
+            <p class="lead text-muted">Everything you need to manage your campus HR efficiently</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="icon-wrapper bg-primary bg-opacity-10 text-primary rounded-circle p-3">
+                                <i class="bi bi-building fs-2"></i>
+                            </div>
+                        </div>
+                        <h4 class="card-title mb-3">Academic Units Management</h4>
+                        <p class="card-text text-muted">
+                            Easily create and manage colleges, schools, institutes, departments, and programs
+                            with comprehensive tracking and status monitoring.
+                        </p>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Create & Edit Units</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Status Tracking</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Department Hierarchy</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="icon-wrapper bg-success bg-opacity-10 text-success rounded-circle p-3">
+                                <i class="bi bi-people fs-2"></i>
+                            </div>
+                        </div>
+                        <h4 class="card-title mb-3">HR Staff Management</h4>
+                        <p class="card-text text-muted">
+                            Complete HR employee management with role-based access control,
+                            profile management, and activity tracking.
+                        </p>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Role-Based Access</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Employee Profiles</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Account Management</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="feature-icon mb-4">
+                            <div class="icon-wrapper bg-danger bg-opacity-10 text-danger rounded-circle p-3">
+                                <i class="bi bi-shield-check fs-2"></i>
+                            </div>
+                        </div>
+                        <h4 class="card-title mb-3">Secure & Reliable</h4>
+                        <p class="card-text text-muted">
+                            Enterprise-grade security with encrypted passwords, session management,
+                            and comprehensive audit logging for compliance.
+                        </p>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Password Encryption</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Session Security</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Activity Logging</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">How It Works</h2>
+            <p class="lead text-muted">Simple three-step process to get started</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="step-card text-center p-4">
+                    <div class="step-number mb-3">
+                        <span class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-person-plus fs-3"></i>
+                        </span>
+                    </div>
+                    <h4 class="mb-3">1. Admin Login</h4>
+                    <p class="text-muted">
+                        Access the system using secure admin credentials.
+                        First-time setup allows initial administrator registration.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="step-card text-center p-4">
+                    <div class="step-number mb-3">
+                        <span class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-building fs-3"></i>
+                        </span>
+                    </div>
+                    <h4 class="mb-3">2. Setup Structure</h4>
+                    <p class="text-muted">
+                        Create academic units and define your organizational structure
+                        including colleges, departments, and programs.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="step-card text-center p-4">
+                    <div class="step-number mb-3">
+                        <span class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-gear fs-3"></i>
+                        </span>
+                    </div>
+                    <h4 class="mb-3">3. Manage & Monitor</h4>
+                    <p class="text-muted">
+                        Add HR staff, assign roles, track activities,
+                        and monitor system performance through intuitive dashboards.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section py-5 bg-primary bg-opacity-10">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <i class="bi bi-building display-4 text-primary mb-3"></i>
+                    <h3 class="fw-bold" id="statsTotalUnits">@ViewBag.Stats?.TotalAcademicUnits</h3>
+                    <p class="text-muted mb-0">Academic Units</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <i class="bi bi-people display-4 text-success mb-3"></i>
+                    <h3 class="fw-bold" id="statsTotalEmployees">@ViewBag.Stats?.TotalHREmployees</h3>
+                    <p class="text-muted mb-0">HR Employees</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <i class="bi bi-building-check display-4 text-info mb-3"></i>
+                    <h3 class="fw-bold" id="statsActiveUnits">@ViewBag.Stats?.ActiveAcademicUnits</h3>
+                    <p class="text-muted mb-0">Active Units</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <i class="bi bi-person-check display-4 text-warning mb-3"></i>
+                    <h3 class="fw-bold" id="statsActiveEmployees">@ViewBag.Stats?.ActiveHREmployees</h3>
+                    <p class="text-muted mb-0">Active Staff</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Activity Section -->
+<section class="recent-activity py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-4">Recent Activity</h4>
+                        <div class="activity-list">
+                            <div class="activity-item d-flex mb-3">
+                                <div class="activity-icon me-3">
+                                    <i class="bi bi-person-plus text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">New Employees Added</h6>
+                                    <p class="text-muted mb-0">
+                                        <span id="recentEmployees">@ViewBag.Stats?.RecentEmployees</span> new HR staff added in the last 7 days
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="activity-item d-flex mb-3">
+                                <div class="activity-icon me-3">
+                                    <i class="bi bi-building-add text-success fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">New Units Created</h6>
+                                    <p class="text-muted mb-0">
+                                        <span id="recentUnits">@ViewBag.Stats?.RecentUnits</span> new academic units created in the last 7 days
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="activity-item d-flex">
+                                <div class="activity-icon me-3">
+                                    <i class="bi bi-clock-history text-info fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">System Uptime</h6>
+                                    <p class="text-muted mb-0">
+                                        <span id="systemUptime">--</span> days of continuous operation
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-4">System Health</h4>
+                        <div class="health-stats">
+                            <div class="health-item mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Database Connection</span>
+                                    <span class="text-success" id="dbStatus">
+                                        <i class="bi bi-check-circle"></i> Online
+                                    </span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" style="width: 100%" id="dbProgress"></div>
+                                </div>
+                            </div>
+                            <div class="health-item mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>System Performance</span>
+                                    <span class="text-success" id="perfStatus">
+                                        <i class="bi bi-check-circle"></i> Optimal
+                                    </span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" style="width: 95%" id="perfProgress"></div>
+                                </div>
+                            </div>
+                            <div class="health-item mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Active Users</span>
+                                    <span id="activeUsersCount">@ViewBag.Stats?.ActiveHREmployees</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    @{
+                                        var activePercentage = ViewBag.Stats?.TotalHREmployees > 0 ?
+                                        (ViewBag.Stats.ActiveHREmployees * 100 / ViewBag.Stats.TotalHREmployees) : 0;
+                                    }
+                                    <div class="progress-bar bg-info" style="width: @activePercentage%" id="activeUsersProgress"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button onclick="checkSystemHealth()" class="btn btn-outline-primary btn-sm w-100">
+                                <i class="bi bi-heart-pulse"></i> Check System Health
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section py-5">
+    <div class="container">
+        <div class="card border-0 shadow-lg bg-gradient-primary text-white">
+            <div class="card-body p-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h2 class="card-title display-6 fw-bold mb-3">Ready to Transform Your Campus HR?</h2>
+                        <p class="card-text mb-0">
+                            Join hundreds of educational institutions already using Campus HR System
+                            to streamline their human resource management.
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                        <a href="@Url.Action("Login", "Auth")" class="btn btn-light btn-lg px-4 py-3 fw-bold">
+                            <i class="bi bi-rocket-takeoff me-2"></i> Get Started Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer Section -->
+<footer class="footer-section py-5 bg-dark text-white">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <div class="footer-brand mb-3">
+                    <i class="bi bi-building-gear fs-3 text-primary me-2"></i>
+                    <span class="h4 fw-bold">Campus HR System</span>
+                </div>
+                <p class="text-white-50 mb-4">
+                    A comprehensive HR management solution designed specifically for
+                    educational institutions to streamline human resource processes.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="text-white-50 me-3"><i class="bi bi-facebook fs-5"></i></a>
+                    <a href="#" class="text-white-50 me-3"><i class="bi bi-twitter fs-5"></i></a>
+                    <a href="#" class="text-white-50 me-3"><i class="bi bi-linkedin fs-5"></i></a>
+                    <a href="#" class="text-white-50"><i class="bi bi-github fs-5"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                <h5 class="mb-3">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="@Url.Action("Login", "Auth")" class="text-white-50 text-decoration-none">Admin Login</a></li>
+                    <li class="mb-2"><a href="#features" class="text-white-50 text-decoration-none">Features</a></li>
+                    <li class="mb-2"><a href="@Url.Action("About", "Home")" class="text-white-50 text-decoration-none">About</a></li>
+                    <li class="mb-2"><a href="@Url.Action("Contact", "Home")" class="text-white-50 text-decoration-none">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-4 mb-4 mb-md-0">
+                <h5 class="mb-3">Contact Info</h5>
+                <ul class="list-unstyled text-white-50">
+                    <li class="mb-2"><i class="bi bi-geo-alt me-2"></i> Haramaya University</li>
+                    <li class="mb-2"><i class="bi bi-envelope me-2"></i> support@campus-hr.edu.et</li>
+                    <li class="mb-2"><i class="bi bi-telephone me-2"></i> +251 123 456 789</li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-4">
+                <h5 class="mb-3">System Status</h5>
+                <div class="system-status">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="status-indicator bg-success rounded-circle me-2" style="width: 10px; height: 10px;"></div>
+                        <span class="text-white-50" id="footerSystemStatus">All Systems Operational</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="status-indicator bg-success rounded-circle me-2" style="width: 10px; height: 10px;"></div>
+                        <span class="text-white-50" id="footerDbStatus">Database Online</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="status-indicator bg-success rounded-circle me-2" style="width: 10px; height: 10px;"></div>
+                        <span class="text-white-50" id="footerSecurityStatus">Security Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr class="bg-white-50 my-4">
+        <div class="row">
+            <div class="col-md-6">
+                <p class="text-white-50 mb-0">&copy; @DateTime.Now.Year Campus HR System. All rights reserved.</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="@Url.Action("Privacy", "Home")" class="text-white-50 text-decoration-none me-3">Privacy Policy</a>
+                <a href="#" class="text-white-50 text-decoration-none">Terms of Service</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<style>
+    /* Custom Styles */
+    .text-gradient {
+        background: linear-gradient(45deg, #0062cc, #00d4ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-section {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(0, 123, 255, 0.1), rgba(0, 210, 255, 0.05));
+            clip-path: polygon(100% 0, 0 0, 100% 100%);
+        }
+
+    .floating-shapes {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .shape {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #0062cc, #00d4ff);
+        opacity: 0.1;
+    }
+
+    .shape-1 {
+        width: 100px;
+        height: 100px;
+        top: -30px;
+        right: -30px;
+    }
+
+    .shape-2 {
+        width: 70px;
+        height: 70px;
+        bottom: 50px;
+        left: -20px;
+    }
+
+    .shape-3 {
+        width: 50px;
+        height: 50px;
+        bottom: 20px;
+        right: 100px;
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(45deg, #0062cc, #00d4ff) !important;
+    }
+
+    .feature-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+        }
+
+    .step-card {
+        transition: transform 0.3s ease;
+    }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .stat-item {
+        transition: transform 0.3s ease;
+    }
+
+        .stat-item:hover {
+            transform: scale(1.05);
+        }
+
+    .dashboard-preview {
+        transform: perspective(1000px) rotateY(-5deg);
+        transition: transform 0.5s ease;
+    }
+
+        .dashboard-preview:hover {
+            transform: perspective(1000px) rotateY(0deg);
+        }
+
+    .action-btn {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .action-btn:hover {
+            background: linear-gradient(45deg, #0062cc, #00d4ff) !important;
+            color: white !important;
+            transform: scale(1.05);
+        }
+
+            .action-btn:hover i {
+                color: white !important;
+            }
+
+    .cta-section .card {
+        border-radius: 20px;
+    }
+
+    .footer-section {
+        background: linear-gradient(135deg, #343a40 0%, #212529 100%);
+    }
+
+    .status-indicator {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+
+        100% {
+            opacity: 1;
+        }
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .display-4 {
+            font-size: 2.5rem;
+        }
+
+        .hero-section::before {
+            display: none;
+        }
+
+        .dashboard-preview {
+            transform: none;
+        }
+    }
+</style>
+
+<script>
+    // Counter animation function
+    function animateCounter(elementId, targetValue) {
+        var element = document.getElementById(elementId);
+        if (!element) return;
+
+        var current = parseInt(element.textContent) || 0;
+        var increment = targetValue > current ? 1 : -1;
+
+        // Clear any existing animation
+        if (element.interval) {
+            clearInterval(element.interval);
+        }
+
+        element.interval = setInterval(function () {
+            current += increment;
+            element.textContent = current;
+
+            if ((increment > 0 && current >= targetValue) ||
+                (increment < 0 && current <= targetValue)) {
+                clearInterval(element.interval);
+                element.textContent = targetValue;
+                delete element.interval;
+            }
+        }, 30);
+    }
+
+    // Toast notification function
+    function showToast(message, type) {
+        // Remove existing toasts
+        var existingContainers = document.querySelectorAll('.toast-container');
+        existingContainers.forEach(function (container) {
+            if (container && container.parentNode) {
+                container.parentNode.removeChild(container);
+            }
+        });
+
+        // Create toast HTML
+        var toastHtml = `
+            <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                <div class="toast align-items-center text-bg-${type} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi ${type === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2"></i>
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Append to body
+        document.body.insertAdjacentHTML('beforeend', toastHtml);
+
+        // Show toast
+        var toastElement = document.querySelector('.toast');
+        if (toastElement && window.bootstrap && window.bootstrap.Toast) {
+            var toast = new bootstrap.Toast(toastElement);
+            toast.show();
+
+            // Remove after hiding
+            toastElement.addEventListener('hidden.bs.toast', function () {
+                var container = this.closest('.toast-container');
+                if (container && container.parentNode) {
+                    container.parentNode.removeChild(container);
+                }
+            });
+        }
+    }
+
+    // Function to refresh statistics
+    function refreshStats() {
+        // Show loading state
+        var statCards = document.querySelectorAll('.stat-card h4');
+        statCards.forEach(function (card) {
+            card.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        });
+
+        // Fetch updated stats
+        fetch('/Home/GetRealTimeStats')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    var stats = data.data;
+
+                    // Update main dashboard numbers
+                    animateCounter('totalAcademicUnits', stats.TotalAcademicUnits);
+                    animateCounter('totalHREmployees', stats.TotalHREmployees);
+
+                    // Update active counts
+                    document.getElementById('activeAcademicUnits').textContent = stats.ActiveAcademicUnits + ' Active';
+                    document.getElementById('activeHREmployees').textContent = stats.ActiveHREmployees + ' Active';
+
+                    // Update stats section
+                    animateCounter('statsTotalUnits', stats.TotalAcademicUnits);
+                    animateCounter('statsTotalEmployees', stats.TotalHREmployees);
+                    animateCounter('statsActiveUnits', stats.ActiveAcademicUnits);
+                    animateCounter('statsActiveEmployees', stats.ActiveHREmployees);
+
+                    // Update recent activity
+                    document.getElementById('recentEmployees').textContent = stats.RecentEmployees;
+                    document.getElementById('recentUnits').textContent = stats.RecentUnits;
+
+                    // Update active users
+                    document.getElementById('activeUsersCount').textContent = stats.ActiveHREmployees;
+
+                    // Update active users progress bar
+                    var activePercentage = stats.TotalHREmployees > 0 ?
+                        (stats.ActiveHREmployees * 100 / stats.TotalHREmployees) : 0;
+                    document.getElementById('activeUsersProgress').style.width = activePercentage + '%';
+
+                    // Update last updated time
+                    document.getElementById('lastUpdated').textContent = 'Last updated: ' + stats.LastUpdated;
+
+                    // Show success notification
+                    showToast('Statistics updated successfully!', 'success');
+                } else {
+                    showToast('Failed to update statistics: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching statistics:', error);
+                showToast('Error fetching statistics. Please try again.', 'error');
+            });
+    }
+
+    // Function to check system health
+    function checkSystemHealth() {
+        // Show loading
+        document.getElementById('dbStatus').innerHTML = '<span class="spinner-border spinner-border-sm"></span> Checking...';
+        document.getElementById('perfStatus').innerHTML = '<span class="spinner-border spinner-border-sm"></span> Checking...';
+
+        fetch('/Home/HealthCheck')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'healthy') {
+                    // Update database status
+                    document.getElementById('dbStatus').innerHTML = '<i class="bi bi-check-circle"></i> Online';
+                    document.getElementById('dbProgress').className = 'progress-bar bg-success';
+
+                    // Update performance status
+                    document.getElementById('perfStatus').innerHTML = '<i class="bi bi-check-circle"></i> Optimal';
+                    document.getElementById('perfProgress').className = 'progress-bar bg-success';
+
+                    // Update system uptime
+                    var uptimeDays = Math.floor(data.data.Uptime / 86400);
+                    document.getElementById('systemUptime').textContent = uptimeDays;
+
+                    // Update footer status
+                    document.getElementById('footerSystemStatus').textContent = 'All Systems Operational';
+                    document.getElementById('footerDbStatus').textContent = 'Database Online';
+                    document.getElementById('footerSecurityStatus').textContent = 'Security Active';
+
+                    showToast('System health check passed! All systems operational.', 'success');
+                } else {
+                    // Update with error status
+                    document.getElementById('dbStatus').innerHTML = '<i class="bi bi-x-circle"></i> Error';
+                    document.getElementById('dbProgress').className = 'progress-bar bg-danger';
+
+                    document.getElementById('perfStatus').innerHTML = '<i class="bi bi-x-circle"></i> Issues';
+                    document.getElementById('perfProgress').className = 'progress-bar bg-warning';
+
+                    // Update footer status
+                    document.getElementById('footerSystemStatus').textContent = 'System Issues Detected';
+                    document.getElementById('footerDbStatus').textContent = 'Database Error';
+                    document.getElementById('footerSecurityStatus').textContent = 'Security Check Failed';
+
+                    showToast('System health check failed: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Health check error:', error);
+                showToast('Health check failed. Please try again.', 'error');
+            });
+    }
+
+    // Function to load recent activity
+    function loadRecentActivity() {
+        fetch('/Home/GetRecentActivity?count=5')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.activities && data.activities.length > 0) {
+                    // You can update the activity list here if needed
+                    console.log('Recent activities loaded:', data.activities);
+                }
+            })
+            .catch(error => console.error('Error loading recent activity:', error));
+    }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log('Home page initialized');
+
+        // Add click animation to action buttons
+        var actionButtons = document.querySelectorAll('.action-btn');
+        actionButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                this.classList.add('active');
+                setTimeout(() => this.classList.remove('active'), 300);
+            });
+        });
+
+        // Check system health on page load
+        setTimeout(checkSystemHealth, 1000);
+
+        // Load recent activity
+        loadRecentActivity();
+
+        // Auto-refresh stats every 60 seconds (optional)
+        // setInterval(refreshStats, 60000);
+    });
+</script>

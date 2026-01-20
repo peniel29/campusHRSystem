@@ -1,0 +1,150 @@
+﻿@model CampusHRSystem.ViewModels.CreateEmployeeViewModel
+
+@{
+    ViewData["Title"] = "Register HR Employee";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-plus"></i> Register New HR Employee
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" class="needs-validation" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Username" class="form-label required"></label>
+                                <input asp-for="Username" class="form-control"
+                                       placeholder="Enter username" required />
+                                <span asp-validation-for="Username" class="text-danger"></span>
+                                <div class="form-text">Unique username for login</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Password" class="form-label required"></label>
+                                <input asp-for="Password" type="password" class="form-control"
+                                       placeholder="Enter password" required />
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                                <div class="form-text">Minimum 6 characters</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label required"></label>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control"
+                                       placeholder="Confirm password" required />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FullName" class="form-label required"></label>
+                                <input asp-for="FullName" class="form-control"
+                                       placeholder="Enter full name" required />
+                                <span asp-validation-for="FullName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Gender" class="form-label required"></label>
+                                <select asp-for="Gender" class="form-select" required>
+                                    <option value="">-- Select Gender --</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                                <span asp-validation-for="Gender" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Position" class="form-label required"></label>
+                                <input asp-for="Position" class="form-control"
+                                       placeholder="e.g., HR Manager, Data Clerk" required />
+                                <span asp-validation-for="Position" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label required"></label>
+                                <input asp-for="Email" type="email" class="form-control"
+                                       placeholder="employee@haramaya.edu.et" required />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PhoneNumber" class="form-label"></label>
+                                <input asp-for="PhoneNumber" class="form-control"
+                                       placeholder="e.g., 0912345678" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="RoleId" class="form-label required"></label>
+                                <select asp-for="RoleId" class="form-select" required>
+                                    <option value="">-- Select Role --</option>
+                                    <option value="ADMIN">System Administrator</option>
+                                    <option value="HR_MANAGER">HR Manager</option>
+                                    <option value="CLUSTER_HEAD">Cluster Head</option>
+                                    <option value="DATA_CLERK" selected>Data Clerk</option>
+                                    <option value="ACADEMIC_STAFF">Academic Staff</option>
+                                </select>
+                                <span asp-validation-for="RoleId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="AccountStatus" class="form-label"></label>
+                                <select asp-for="AccountStatus" class="form-select">
+                                    <option value="ACTIVE" selected>Active</option>
+                                    <option value="INACTIVE">Inactive</option>
+                                    <option value="LOCKED">Locked</option>
+                                </select>
+                                <span asp-validation-for="AccountStatus" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DateHired" class="form-label required"></label>
+                                <input asp-for="DateHired" type="date" class="form-control"
+                                       value="@Model.DateHired.ToString("yyyy-MM-dd")" required />
+                                <span asp-validation-for="DateHired" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to List
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-person-check"></i> Create Employee
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.querySelector('form').addEventListener('submit', function(e) {
+            console.log('Form submitted with data:');
+            var formData = new FormData(this);
+            for (var pair of formData.entries()) {
+                console.log(pair[0] + ': ' + pair[1]);
+            }
+        });
+    </script>
+}

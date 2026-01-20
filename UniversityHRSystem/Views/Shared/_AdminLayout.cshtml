@@ -1,0 +1,297 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Campus HR System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <style>
+        .required::after {
+            content: " *";
+            color: red;
+        }
+
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            position: relative;
+        }
+
+            .sidebar .nav-link {
+                color: #ecf0f1;
+                border-radius: 5px;
+                margin: 2px 0;
+                transition: all 0.3s;
+            }
+
+                .sidebar .nav-link:hover {
+                    background-color: rgba(255,255,255,0.1);
+                    color: #fff;
+                    padding-left: 20px;
+                }
+
+                .sidebar .nav-link.active {
+                    background-color: #3498db;
+                    color: white;
+                }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" asp-controller="Admin" asp-action="Dashboard">
+                <i class="bi bi-building-gear"></i> Campus HR System - Admin Panel
+            </a>
+            <div class="dropdown">
+                <button class="btn btn-outline-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle"></i>
+                    @if (ViewBag.CurrentUser != null)
+                    {
+                        <span>@ViewBag.CurrentUser.FullName</span>
+                    }
+                    else
+                    {
+                        <span>Administrator</span>
+                    }
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item" href="@Url.Action("Profile", "Auth")">
+                            <i class="bi bi-person"></i> My Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="@Url.Action("ChangePassword", "Auth")">
+                            <i class="bi bi-key"></i> Change Password
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form asp-controller="Auth" asp-action="Logout" method="post" class="dropdown-item">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-link text-decoration-none p-0">
+                                <i class="bi bi-box-arrow-left"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+    </div>
+
+    <div class="container-fluid" style="margin-top: 56px;">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-3">
+                <h6 class="text-white-50 mb-3">
+                    <i class="bi bi-menu-button-wide"></i> ADMIN MENU
+                </h6>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Admin" && ViewContext.RouteData.Values["action"].ToString() == "Dashboard" ? "active" : "")"
+                           asp-controller="Admin" asp-action="Dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "AcademicUnit" ? "active" : "")"
+                           asp-controller="AcademicUnit" asp-action="Index">
+                            <i class="bi bi-building"></i> Academic Units
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Employee" ? "active" : "")"
+                           asp-controller="Employee" asp-action="Index">
+                            <i class="bi bi-people"></i> HR Employees
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Admin" && ViewContext.RouteData.Values["action"].ToString() == "CreateAdmin" ? "active" : "")"
+                           asp-controller="Admin" asp-action="CreateAdmin">
+                            <i class="bi bi-shield-plus"></i> Add Admin
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-back"></i>Back to Site
+                        </a>
+                    </li>
+                </ul>
+
+                <hr class="bg-secondary mt-4">
+
+                <div class="mt-4">
+                    <h6 class="text-white-50 mb-2">
+                        <i class="bi bi-info-circle"></i> Quick Stats
+                    </h6>
+                    <div class="text-white small">
+                        <div><i class="bi bi-building text-info"></i> Academic Units: <span id="sidebarUnits">@(ViewBag.SidebarUnits ?? "0")</span></div>
+                        <div><i class="bi bi-person-check text-success"></i> HR Employees: <span id="sidebarEmployees">@(ViewBag.SidebarEmployees ?? "0")</span></div>
+                        @if (ViewBag.SidebarInactiveEmployees != null && ViewBag.SidebarInactiveEmployees > 0)
+                        {
+                            <div><i class="bi bi-exclamation-triangle text-warning"></i> Inactive: <span id="sidebarInactive">@ViewBag.SidebarInactiveEmployees</span></div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button onclick="refreshSidebarStats()" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh Stats
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 p-4">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        // Function to refresh sidebar stats
+        async function refreshSidebarStats() {
+            const btn = document.querySelector('button[onclick="refreshSidebarStats()"]');
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-arrow-clockwise spin"></i>';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/Admin/GetSidebarStats');
+
+                if (response.ok) {
+                    const data = await response.json();
+
+                    // Update sidebar stats
+                    document.getElementById('sidebarUnits').textContent = data.totalUnits || 0;
+                    document.getElementById('sidebarEmployees').textContent = data.totalEmployees || 0;
+
+                    // Update or add inactive count
+                    let inactiveContainer = document.getElementById('sidebarInactiveContainer');
+                    let inactiveSpan = document.getElementById('sidebarInactive');
+
+                    const inactiveCount = data.inactiveEmployees || 0;
+                    const statsDiv = document.querySelector('.sidebar .text-white.small');
+
+                    if (inactiveCount > 0) {
+                        if (!inactiveContainer) {
+                            // Create inactive element if it doesn't exist
+                            const inactiveHtml = `<div id="sidebarInactiveContainer"><i class="bi bi-exclamation-triangle text-warning"></i> Inactive: <span id="sidebarInactive">${inactiveCount}</span></div>`;
+                            statsDiv.innerHTML += inactiveHtml;
+                        } else {
+                            inactiveSpan.textContent = inactiveCount;
+                        }
+                    } else if (inactiveContainer) {
+                        inactiveContainer.remove();
+                    }
+
+                    // Show success notification
+                    showSidebarNotification('Stats updated successfully!', 'success');
+                } else {
+                    showSidebarNotification('Failed to update stats', 'error');
+                }
+            } catch (error) {
+                console.error('Error refreshing sidebar stats:', error);
+                showSidebarNotification('Error updating stats', 'error');
+            } finally {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        }
+
+        // Function to show notification in sidebar
+        function showSidebarNotification(message, type) {
+            // Remove existing notifications
+            const existingNotif = document.querySelector('.sidebar-notification');
+            if (existingNotif) existingNotif.remove();
+
+            // Create notification
+            const notif = document.createElement('div');
+            notif.className = `sidebar-notification alert alert-${type} alert-dismissible fade show mt-3`;
+            notif.innerHTML = `
+                <small>${message}</small>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            `;
+
+            // Add to sidebar
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.appendChild(notif);
+
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (notif.parentNode) {
+                    notif.remove();
+                }
+            }, 3000);
+        }
+
+        // Add CSS for spinning icon
+        const style = document.createElement('style');
+        style.textContent = `
+            .spin {
+                animation: spin 1s linear infinite;
+            }
+            @@keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+            .sidebar-notification {
+                position: absolute;
+                bottom: 10px;
+                left: 10px;
+                right: 10px;
+                padding: 5px 10px;
+                font-size: 0.8rem;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Auto-refresh sidebar stats every 2 minutes
+        setInterval(refreshSidebarStats, 120000);
+    </script>
+</body>
+</html>

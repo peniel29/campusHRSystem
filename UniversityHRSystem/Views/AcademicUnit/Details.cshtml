@@ -1,0 +1,88 @@
+﻿@model CampusHRSystem.Models.AcademicUnit
+
+@{
+    ViewData["Title"] = "Academic Unit Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-building"></i> Academic Unit Details
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Code:</dt>
+                        <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Code) ? "-" : Model.Code)</dd>
+
+                        <dt class="col-sm-3">Unit Name:</dt>
+                        <dd class="col-sm-9">@Model.UnitName</dd>
+
+                        <dt class="col-sm-3">Type:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-info">@Model.UnitType</span>
+                        </dd>
+
+                        <dt class="col-sm-3">Description:</dt>
+                        <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Description) ? "-" : Model.Description)</dd>
+
+                        <dt class="col-sm-3">Status:</dt>
+                        <dd class="col-sm-9">
+                            @{
+                                var status = Model.Status ?? "ACTIVE";
+                                if (status == "ACTIVE")
+                                {
+                                    <span class="badge bg-success">@status</span>
+                                }
+                                else if (status == "INACTIVE")
+                                {
+                                    <span class="badge bg-secondary">@status</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">@status</span>
+                                }
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Created Date:</dt>
+                        <dd class="col-sm-9">@(Model.CreatedDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+
+                        @if (Model.ClusterId.HasValue)
+                        {
+                            <dt class="col-sm-3">Cluster ID:</dt>
+                            <dd class="col-sm-9">@Model.ClusterId</dd>
+                        }
+
+                        @if (Model.StructureId.HasValue)
+                        {
+                            <dt class="col-sm-3">Structure ID:</dt>
+                            <dd class="col-sm-9">@Model.StructureId</dd>
+                        }
+                    </dl>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            @if (Model.Status == "ACTIVE" || Model.Status == null)
+                            {
+                                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "About Us";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="display-4 fw-bold mb-4">About Campus HR System</h1>
+
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-4">
+                    <h5 class="mb-3">Our Mission</h5>
+                    <p class="text-muted">
+                        Campus HR System is designed to streamline human resource management in educational
+                        institutions. Our goal is to provide an efficient, secure, and user-friendly platform
+                        for managing academic units and HR staff.
+                    </p>
+
+                    <h5 class="mt-4 mb-3">Key Features</h5>
+                    <ul class="text-muted">
+                        <li>Comprehensive academic unit management</li>
+                        <li>HR employee administration with role-based access</li>
+                        <li>Secure authentication and session management</li>
+                        <li>Real-time statistics and reporting</li>
+                        <li>User-friendly dashboard interface</li>
+                    </ul>
+
+                    <div class="mt-4">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                            <i class="bi bi-arrow-left"></i> Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

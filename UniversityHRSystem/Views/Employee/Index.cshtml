@@ -1,0 +1,179 @@
+﻿@model IEnumerable<CampusHRSystem.Models.HREmployee>
+
+@{
+    ViewData["Title"] = "HR Employees";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>HR Employees Management</h3>
+        <div>
+            <a asp-controller="Admin" asp-action="CreateAdmin" class="btn btn-danger me-2">
+                <i class="bi bi-shield-plus"></i> Add Admin
+            </a>
+            <a asp-action="Create" class="btn btn-success">
+                <i class="bi bi-person-plus"></i> Add Employee
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Gender</th>
+                            <th>Position</th>
+                            <th>Role</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Date Hired</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var emp in Model)
+                        {
+                            <tr>
+                                <td><strong>@emp.Username</strong></td>
+                                <td>@emp.FullName</td>
+                                <td>
+                                    @if (emp.Gender == "Male")
+                                    {
+                                        <span class="badge bg-info">
+                                            <i class="bi bi-gender-male"></i> Male
+                                        </span>
+                                    }
+                                    else if (emp.Gender == "Female")
+                                    {
+                                        <span class="badge bg-pink" style="background-color: #e83e8c;">
+                                            <i class="bi bi-gender-female"></i> Female
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@emp.Gender</span>
+                                    }
+                                </td>
+                                <td>@emp.Position</td>
+                                <td>
+                                    @switch (emp.RoleId)
+                                    {
+                                        case "ADMIN":
+                                            <span class="badge bg-danger">Admin</span>
+                                            break;
+                                        case "HR_MANAGER":
+                                            <span class="badge bg-primary">HR Manager</span>
+                                            break;
+                                        case "CLUSTER_HEAD":
+                                            <span class="badge bg-info">Cluster Head</span>
+                                            break;
+                                        case "DATA_CLERK":
+                                            <span class="badge bg-secondary">Data Clerk</span>
+                                            break;
+                                        case "ACADEMIC_STAFF":
+                                            <span class="badge bg-success">Academic Staff</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-warning">@emp.RoleId</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@emp.Email</td>
+                                <td>@(string.IsNullOrEmpty(emp.PhoneNumber) ? "-" : emp.PhoneNumber)</td>
+                                <td>
+                                    @if (emp.AccountStatus == "ACTIVE")
+                                    {
+                                        <span class="badge bg-success">@emp.AccountStatus</span>
+                                    }
+                                    else if (emp.AccountStatus == "INACTIVE")
+                                    {
+                                        <span class="badge bg-secondary">@emp.AccountStatus</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@emp.AccountStatus</span>
+                                    }
+                                </td>
+                                <td>@emp.DateHired.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Edit" asp-route-id="@emp.UserId"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <a asp-action="Details" asp-route-id="@emp.UserId"
+                                           class="btn btn-sm btn-outline-info">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        @if (emp.AccountStatus == "ACTIVE")
+                                        {
+                                            <a asp-action="Delete" asp-route-id="@emp.UserId"
+                                               class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="Activate" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@emp.UserId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-arrow-clockwise"></i> Activate
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    <i class="bi bi-people display-6"></i>
+                                    <p class="mt-2">No HR employees found. <a asp-action="Create">Create the first one</a></p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        setTimeout(function() {
+            $('.alert').alert('close');
+        }, 5000);
+    </script>
+}

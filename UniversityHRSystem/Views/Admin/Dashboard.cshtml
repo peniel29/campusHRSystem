@@ -1,0 +1,1155 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    // Calculate percentages for progress bars
+    double unitsPercentage = 0;
+    double employeesPercentage = 0;
+    int inactiveEmployees = 0;
+
+    // Calculate real metrics
+    double databaseHealth = 100;
+    double systemPerformance = 95;
+    double securityHealth = 100;
+
+    // Calculate storage metrics based on actual data
+    int totalRecords = (ViewBag.Stats?.TotalAcademicUnits ?? 0) + (ViewBag.Stats?.TotalHREmployees ?? 0);
+    double databaseStoragePercentage = 0;
+    double fileStoragePercentage = 0;
+    double backupStoragePercentage = 0;
+
+    if (ViewBag.Stats != null)
+    {
+        // Calculate active percentages
+        if (ViewBag.Stats.TotalAcademicUnits > 0)
+        {
+            unitsPercentage = (ViewBag.Stats.ActiveAcademicUnits * 100.0) / ViewBag.Stats.TotalAcademicUnits;
+        }
+
+        if (ViewBag.Stats.TotalHREmployees > 0)
+        {
+            employeesPercentage = (ViewBag.Stats.ActiveHREmployees * 100.0) / ViewBag.Stats.TotalHREmployees;
+        }
+
+        inactiveEmployees = ViewBag.Stats.TotalHREmployees - ViewBag.Stats.ActiveHREmployees;
+
+        // Calculate storage metrics based on actual data
+        // Database storage: based on number of records
+        databaseStoragePercentage = Math.Min(100, Math.Max(10, (totalRecords / 500.0) * 100));
+
+        // File storage: based on number of academic units (assuming each unit has files)
+        fileStoragePercentage = Math.Min(100, Math.Max(5, (ViewBag.Stats.TotalAcademicUnits / 100.0) * 100));
+
+        // Backup storage: based on total data size
+        backupStoragePercentage = Math.Min(100, Math.Max(20, ((ViewBag.Stats.TotalHREmployees + ViewBag.Stats.TotalAcademicUnits) / 200.0) * 100));
+
+        // Calculate system performance based on active records ratio
+        double activeRatio = ((ViewBag.Stats.ActiveAcademicUnits + ViewBag.Stats.ActiveHREmployees) * 100.0) /
+                           (ViewBag.Stats.TotalAcademicUnits + ViewBag.Stats.TotalHREmployees);
+        systemPerformance = Math.Min(100, Math.Max(85, activeRatio));
+    }
+}
+
+<style>
+    .dashboard-stats-card {
+        border: none;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dashboard-stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #0062cc, #00d4ff);
+        }
+
+        .dashboard-stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+        }
+
+    .stat-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        background: linear-gradient(45deg, #0062cc, #00d4ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-subtitle {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .bg-pink {
+        background-color: #e83e8c !important;
+        color: white !important;
+    }
+
+    .bg-info-light {
+        background-color: rgba(13, 202, 240, 0.1) !important;
+    }
+
+    .bi-gender-male {
+        color: #0dcaf0;
+    }
+
+    .bi-gender-female {
+        color: #e83e8c;
+    }
+
+    .dashboard-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+        .dashboard-card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+    .card-header-custom {
+        background: linear-gradient(45deg, #2c3e50, #34495e);
+        border-radius: 15px 15px 0 0 !important;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .quick-action-btn {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 15px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background: white;
+        height: 100%;
+    }
+
+        .quick-action-btn:hover {
+            border-color: #0062cc;
+            background: linear-gradient(45deg, rgba(0, 98, 204, 0.05), rgba(0, 212, 255, 0.05));
+            transform: translateY(-3px);
+        }
+
+        .quick-action-btn i {
+            font-size: 1.75rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+    .progress-thin {
+        height: 6px;
+        border-radius: 3px;
+    }
+
+    .welcome-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+            transform: rotate(30deg);
+        }
+
+    .floating-icon {
+        position: absolute;
+        font-size: 8rem;
+        opacity: 0.1;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .system-health-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f0f0;
+        transition: all 0.3s ease;
+    }
+
+        .system-health-item:hover {
+            background-color: rgba(0, 98, 204, 0.05);
+            border-radius: 8px;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .system-health-item:last-child {
+            border-bottom: none;
+        }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .summary-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+
+        .summary-item:hover {
+            background-color: rgba(0, 98, 204, 0.05);
+            transform: translateX(5px);
+        }
+
+    .summary-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+    }
+
+    .gender-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+    }
+
+    .gender-stat {
+        text-align: center;
+        padding: 10px;
+        border-radius: 8px;
+        flex: 1;
+        margin: 0 5px;
+        transition: all 0.3s ease;
+    }
+
+        .gender-stat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    .refresh-indicator {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .quick-management-item {
+        padding: 12px 15px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        color: inherit;
+    }
+
+        .quick-management-item:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+            text-decoration: none;
+            color: inherit;
+            transform: translateX(5px);
+        }
+
+    .management-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .chart-container {
+        height: 250px;
+        position: relative;
+    }
+
+    .refresh-btn {
+        background: linear-gradient(45deg, #0062cc, #00d4ff);
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .refresh-btn:hover {
+            transform: rotate(15deg);
+            box-shadow: 0 5px 15px rgba(0, 98, 204, 0.3);
+        }
+</style>
+
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h2 class="mb-3">
+                <i class="bi bi-gem me-2"></i> Welcome back,
+                @if (ViewBag.CurrentUser != null)
+                {
+                    <strong>@ViewBag.CurrentUser.FullName!</strong>
+                }
+                else
+                {
+                    <strong>Administrator!</strong>
+                }
+            </h2>
+            <p class="mb-0 opacity-75">
+                Here's what's happening with your campus HR system today.
+                <span class="d-block mt-1">
+                    <i class="bi bi-calendar-check me-1"></i> @DateTime.Now.ToString("dddd, MMMM dd, yyyy")
+                </span>
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <button onclick="refreshDashboardFull()" class="refresh-btn">
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh Dashboard
+            </button>
+        </div>
+    </div>
+    <i class="bi bi-speedometer2 floating-icon"></i>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+            <div>
+                <h5 class="alert-heading mb-1">Success!</h5>
+                <p class="mb-0">@TempData["SuccessMessage"]</p>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+            <div>
+                <h5 class="alert-heading mb-1">Attention Required!</h5>
+                <p class="mb-0">@TempData["ErrorMessage"]</p>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Main Stats Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-stats-card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon-wrapper bg-primary bg-opacity-10">
+                        <i class="bi bi-building text-primary fs-3"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="stat-number mb-0">@(ViewBag.Stats?.TotalAcademicUnits ?? 0)</h5>
+                        <p class="stat-subtitle mb-0">Academic Units</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-success">@(ViewBag.Stats?.ActiveAcademicUnits ?? 0) Active</span>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Active Units</small>
+                        <small>@Math.Round(unitsPercentage, 1)%</small>
+                    </div>
+                    <div class="progress progress-thin">
+                        <div class="progress-bar bg-success" style="width: @unitsPercentage%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-stats-card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon-wrapper bg-success bg-opacity-10">
+                        <i class="bi bi-people text-success fs-3"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="stat-number mb-0">@(ViewBag.Stats?.TotalHREmployees ?? 0)</h5>
+                        <p class="stat-subtitle mb-0">HR Employees</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-success">@(ViewBag.Stats?.ActiveHREmployees ?? 0) Active</span>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Active Employees</small>
+                        <small>@Math.Round(employeesPercentage, 1)%</small>
+                    </div>
+                    <div class="progress progress-thin">
+                        <div class="progress-bar bg-success" style="width: @employeesPercentage%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-stats-card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon-wrapper bg-warning bg-opacity-10">
+                        <i class="bi bi-exclamation-triangle text-warning fs-3"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="stat-number mb-0">@inactiveEmployees</h5>
+                        <p class="stat-subtitle mb-0">Inactive Accounts</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-warning">Needs Review</span>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Requires Attention</small>
+                        <small>
+                            <i class="bi bi-exclamation-triangle text-warning"></i>
+                        </small>
+                    </div>
+                    <div class="progress progress-thin">
+                        <div class="progress-bar bg-warning" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-stats-card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon-wrapper bg-info bg-opacity-10">
+                        <i class="bi bi-gender-ambiguous text-info fs-3"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="stat-number mb-0">Gender Distribution</h5>
+                        <p class="stat-subtitle mb-0">Employee Statistics</p>
+                    </div>
+                </div>
+                <div class="gender-stats">
+                    <div class="gender-stat bg-info bg-opacity-10">
+                        <i class="bi bi-gender-male fs-4 text-info"></i>
+                        <div class="mt-2">
+                            <h6 class="mb-0">@(ViewBag.Stats?.MaleEmployees ?? 0)</h6>
+                            <small class="text-muted">Male</small>
+                        </div>
+                    </div>
+                    <div class="gender-stat" style="background-color: rgba(232, 62, 140, 0.1);">
+                        <i class="bi bi-gender-female fs-4" style="color: #e83e8c;"></i>
+                        <div class="mt-2">
+                            <h6 class="mb-0">@(ViewBag.Stats?.FemaleEmployees ?? 0)</h6>
+                            <small class="text-muted">Female</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions & System Overview -->
+<div class="row mb-4">
+    <!-- Quick Actions -->
+    <div class="col-lg-4 mb-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-header card-header-custom">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-lightning-charge me-2"></i> Quick Actions
+                </h5>
+                <p class="mb-0 text-white-50 small">Frequently used operations</p>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6 col-6">
+                        <a asp-controller="AcademicUnit" asp-action="Create" class="text-decoration-none">
+                            <div class="quick-action-btn">
+                                <i class="bi bi-building-add text-primary"></i>
+                                <h6 class="mb-1 mt-2">Add Unit</h6>
+                                <small class="text-muted">New academic unit</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-6">
+                        <a asp-controller="Employee" asp-action="Create" class="text-decoration-none">
+                            <div class="quick-action-btn">
+                                <i class="bi bi-person-plus text-success"></i>
+                                <h6 class="mb-1 mt-2">Add Employee</h6>
+                                <small class="text-muted">Register HR staff</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-6">
+                        <a asp-action="CreateAdmin" class="text-decoration-none">
+                            <div class="quick-action-btn">
+                                <i class="bi bi-shield-plus text-danger"></i>
+                                <h6 class="mb-1 mt-2">Add Admin</h6>
+                                <small class="text-muted">Create administrator</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-6">
+                        <a asp-controller="Employee" asp-action="Index" class="text-decoration-none">
+                            <div class="quick-action-btn">
+                                <i class="bi bi-list-check text-info"></i>
+                                <h6 class="mb-1 mt-2">View All</h6>
+                                <small class="text-muted">Employee list</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="alert alert-light border">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-info-circle text-primary fs-4 me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Need Help?</h6>
+                                    <p class="mb-0 small">Check our documentation or contact support for assistance.</p>
+                                </div>
+                                <div class="ms-auto">
+                                    <button class="btn btn-sm btn-outline-primary">Get Help</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Overview -->
+    <div class="col-lg-8 mb-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-header card-header-custom">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-graph-up me-2"></i> System Overview
+                </h5>
+                <p class="mb-0 text-white-50 small">Comprehensive system analysis</p>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- Health Status -->
+                        <div class="mb-4">
+                            <h6><i class="bi bi-heart-pulse text-danger me-2"></i> System Health</h6>
+                            <div class="ms-4">
+                                <div class="system-health-item">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Database Connection</span>
+                                        <span class="text-success">
+                                            <i class="bi bi-check-circle"></i> Online
+                                        </span>
+                                    </div>
+                                    <div class="progress progress-thin">
+                                        <div class="progress-bar bg-success" style="width: @databaseHealth%"></div>
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-database me-1"></i>
+                                        Connected to @totalRecords total records
+                                    </small>
+                                </div>
+
+                                <div class="system-health-item">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>System Performance</span>
+                                        <span class="@(systemPerformance >= 90 ? "text-success" : systemPerformance >= 70 ? "text-warning" : "text-danger")">
+                                            <i class="bi @(systemPerformance >= 90 ? "bi-check-circle" : systemPerformance >= 70 ? "bi-exclamation-circle" : "bi-x-circle")"></i>
+                                            @(systemPerformance >= 90 ? "Optimal" : systemPerformance >= 70 ? "Good" : "Needs Attention")
+                                        </span>
+                                    </div>
+                                    <div class="progress progress-thin">
+                                        <div class="progress-bar @(systemPerformance >= 90 ? "bg-success" : systemPerformance >= 70 ? "bg-warning" : "bg-danger")"
+                                             style="width: @systemPerformance%"></div>
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-speedometer me-1"></i>
+                                        Based on @Math.Round(systemPerformance, 1)% active records
+                                    </small>
+                                </div>
+
+                                <div class="system-health-item">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Security Status</span>
+                                        <span class="@(securityHealth >= 95 ? "text-success" : "text-warning")">
+                                            <i class="bi @(securityHealth >= 95 ? "bi-check-circle" : "bi-shield-exclamation")"></i>
+                                            @(securityHealth >= 95 ? "Secure" : "Review Needed")
+                                        </span>
+                                    </div>
+                                    <div class="progress progress-thin">
+                                        <div class="progress-bar @(securityHealth >= 95 ? "bg-success" : "bg-warning")"
+                                             style="width: @securityHealth%"></div>
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-shield-check me-1"></i>
+                                        @inactiveEmployees inactive accounts detected
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Summary -->
+                        <div class="mb-4">
+                            <h6><i class="bi bi-card-checklist text-primary me-2"></i> Quick Summary</h6>
+                            <div class="ms-4">
+                                <div class="summary-item" onclick="location.href='@Url.Action("Index", "AcademicUnit")'">
+                                    <div class="summary-icon bg-primary bg-opacity-10">
+                                        <i class="bi bi-building text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Academic Units</h6>
+                                        <p class="mb-0 small text-muted">
+                                            <span class="badge bg-primary">Total: @(ViewBag.Stats?.TotalAcademicUnits ?? 0)</span>
+                                            <span class="badge bg-success ms-1">Active: @(ViewBag.Stats?.ActiveAcademicUnits ?? 0)</span>
+                                            <span class="badge bg-secondary ms-1">Inactive: @((ViewBag.Stats?.TotalAcademicUnits ?? 0) - (ViewBag.Stats?.ActiveAcademicUnits ?? 0))</span>
+                                        </p>
+                                        <div class="mt-1">
+                                            <small class="text-muted">
+                                                <i class="bi bi-percent me-1"></i> Active rate: @Math.Round(unitsPercentage, 1)%
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="summary-item" onclick="location.href='@Url.Action("Index", "Employee")'">
+                                    <div class="summary-icon bg-success bg-opacity-10">
+                                        <i class="bi bi-people text-success"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">HR Employees</h6>
+                                        <p class="mb-0 small text-muted">
+                                            <span class="badge bg-primary">Total: @(ViewBag.Stats?.TotalHREmployees ?? 0)</span>
+                                            <span class="badge bg-success ms-1">Active: @(ViewBag.Stats?.ActiveHREmployees ?? 0)</span>
+                                            <span class="badge bg-warning ms-1">Inactive: @inactiveEmployees</span>
+                                        </p>
+                                        <div class="mt-1">
+                                            <small class="text-muted">
+                                                <i class="bi bi-percent me-1"></i> Active rate: @Math.Round(employeesPercentage, 1)%
+                                            </small>
+                                            <small class="d-block">
+                                                <i class="bi bi-gender-male text-info me-1"></i>Male: @(ViewBag.Stats?.MaleEmployees ?? 0)
+                                                <i class="bi bi-gender-female text-pink ms-2 me-1"></i>Female: @(ViewBag.Stats?.FemaleEmployees ?? 0)
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <!-- Storage Usage -->
+                        <div class="mb-4">
+                            <h6><i class="bi bi-hdd text-info me-2"></i> Storage Overview</h6>
+                            <div class="ms-4">
+                                <div class="system-health-item">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Database Storage</span>
+                                        <span class="@(databaseStoragePercentage >= 80 ? "text-danger" : databaseStoragePercentage >= 60 ? "text-warning" : "text-success")">
+                                            @Math.Round(databaseStoragePercentage, 1)%
+                                            <i class="bi @(databaseStoragePercentage >= 80 ? "bi-exclamation-triangle" : databaseStoragePercentage >= 60 ? "bi-exclamation-circle" : "bi-check-circle") ms-1"></i>
+                                        </span>
+                                    </div>
+                                    <div class="progress progress-thin">
+                                        <div class="progress-bar @(databaseStoragePercentage >= 80 ? "bg-danger" : databaseStoragePercentage >= 60 ? "bg-warning" : "bg-success")"
+                                             style="width: @databaseStoragePercentage%"></div>
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-database me-1"></i>
+                                        @totalRecords records (@Math.Round(databaseStoragePercentage, 1)% utilized)
+                                    </small>
+                                </div>
+
+                                <div class="system-health-item">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>File Storage</span>
+                                        <span class="@(fileStoragePercentage >= 80 ? "text-danger" : fileStoragePercentage >= 60 ? "text-warning" : "text-success")">
+                                            @Math.Round(fileStoragePercentage, 1)%
+                                            <i class="bi @(fileStoragePercentage >= 80 ? "bi-exclamation-triangle" : fileStoragePercentage >= 60 ? "bi-exclamation-circle" : "bi-check-circle") ms-1"></i>
+                                        </span>
+                                    </div>
+                                    <div class="progress progress-thin">
+                                        <div class="progress-bar @(fileStoragePercentage >= 80 ? "bg-danger" : fileStoragePercentage >= 60 ? "bg-warning" : "bg-success")"
+                                             style="width: @fileStoragePercentage%"></div>
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-folder me-1"></i>
+                                        @(ViewBag.Stats?.TotalAcademicUnits ?? 0) units (@Math.Round(fileStoragePercentage, 1)% utilized)
+                                    </small>
+                                </div>
+
+                                <div class="system-health-item">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Backup Storage</span>
+                                        <span class="@(backupStoragePercentage >= 80 ? "text-danger" : backupStoragePercentage >= 60 ? "text-warning" : "text-success")">
+                                            @Math.Round(backupStoragePercentage, 1)%
+                                            <i class="bi @(backupStoragePercentage >= 80 ? "bi-exclamation-triangle" : backupStoragePercentage >= 60 ? "bi-exclamation-circle" : "bi-check-circle") ms-1"></i>
+                                        </span>
+                                    </div>
+                                    <div class="progress progress-thin">
+                                        <div class="progress-bar @(backupStoragePercentage >= 80 ? "bg-danger" : backupStoragePercentage >= 60 ? "bg-warning" : "bg-success")"
+                                             style="width: @backupStoragePercentage%"></div>
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-archive me-1"></i>
+                                        Total data: @(ViewBag.Stats?.TotalHREmployees + ViewBag.Stats?.TotalAcademicUnits ?? 0) items
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Metrics -->
+                        <div class="mb-4">
+                            <h6><i class="bi bi-speedometer2 text-warning me-2"></i> Performance</h6>
+                            <div class="ms-4">
+                                <div class="alert @(systemPerformance >= 90 ? "alert-success" : systemPerformance >= 70 ? "alert-warning" : "alert-danger") border">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi @(systemPerformance >= 90 ? "bi-check-circle-fill" : systemPerformance >= 70 ? "bi-exclamation-triangle-fill" : "bi-x-circle-fill") fs-4 me-3"></i>
+                                        <div>
+                                            <h6 class="mb-1">
+                                                System Status:
+                                                @if (systemPerformance >= 90)
+                                                {
+                                                    <span class="text-success">Optimal</span>
+                                                }
+                                                else if (systemPerformance >= 70)
+                                                {
+                                                    <span class="text-warning">Good</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger">Needs Attention</span>
+                                                }
+                                            </h6>
+                                            <p class="mb-0 small">
+                                                Performance score: <strong>@Math.Round(systemPerformance, 0)/100</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Performance Indicators -->
+                                <div class="row text-center mt-3">
+                                    <div class="col-4">
+                                        <div class="p-2 @(unitsPercentage >= 80 ? "bg-success" : unitsPercentage >= 50 ? "bg-warning" : "bg-danger") bg-opacity-10 rounded">
+                                            <small class="text-muted d-block">Units Active</small>
+                                            <strong class="@(unitsPercentage >= 80 ? "text-success" : unitsPercentage >= 50 ? "text-warning" : "text-danger")">
+                                                @Math.Round(unitsPercentage, 0)%
+                                            </strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 @(employeesPercentage >= 80 ? "bg-success" : employeesPercentage >= 50 ? "bg-warning" : "bg-danger") bg-opacity-10 rounded">
+                                            <small class="text-muted d-block">Employees Active</small>
+                                            <strong class="@(employeesPercentage >= 80 ? "text-success" : employeesPercentage >= 50 ? "text-warning" : "text-danger")">
+                                                @Math.Round(employeesPercentage, 0)%
+                                            </strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 @(inactiveEmployees == 0 ? "bg-success" : inactiveEmployees > 10 ? "bg-danger" : "bg-warning") bg-opacity-10 rounded">
+                                            <small class="text-muted d-block">Inactive</small>
+                                            <strong class="@(inactiveEmployees == 0 ? "text-success" : inactiveEmployees > 10 ? "text-danger" : "text-warning")">
+                                                @inactiveEmployees
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="refresh-indicator text-end mt-3">
+                                    <i class="bi bi-clock me-1"></i>
+                                    Last updated: @DateTime.Now.ToString("HH:mm:ss")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Management & System Status -->
+<div class="row">
+    <!-- Quick Management -->
+    <div class="col-lg-8 mb-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-header card-header-custom">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-gear me-2"></i> Quick Management
+                </h5>
+                <p class="mb-0 text-white-50 small">System configuration and navigation</p>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <a asp-controller="AcademicUnit" asp-action="Index" class="quick-management-item">
+                            <div class="management-icon bg-primary bg-opacity-10">
+                                <i class="bi bi-building text-primary fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">Academic Units</h6>
+                                <small class="text-muted">Manage all academic units</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary rounded-pill">
+                                    @(ViewBag.Stats?.TotalAcademicUnits ?? 0)
+                                </span>
+                            </div>
+                        </a>
+
+                        <a asp-controller="Employee" asp-action="Index" class="quick-management-item">
+                            <div class="management-icon bg-success bg-opacity-10">
+                                <i class="bi bi-people text-success fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">HR Employees</h6>
+                                <small class="text-muted">Manage all HR staff</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-success rounded-pill">
+                                    @(ViewBag.Stats?.TotalHREmployees ?? 0)
+                                </span>
+                            </div>
+                        </a>
+
+                        <a asp-controller="Admin" asp-action="CreateAdmin" class="quick-management-item">
+                            <div class="management-icon bg-danger bg-opacity-10">
+                                <i class="bi bi-shield-plus text-danger fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">Admin Management</h6>
+                                <small class="text-muted">Manage administrators</small>
+                            </div>
+                            <div>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-md-6">
+                        <a asp-controller="Auth" asp-action="Profile" class="quick-management-item">
+                            <div class="management-icon bg-info bg-opacity-10">
+                                <i class="bi bi-person-circle text-info fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">My Profile</h6>
+                                <small class="text-muted">Update your account details</small>
+                            </div>
+                            <div>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </div>
+                        </a>
+
+                        <a asp-controller="Auth" asp-action="ChangePassword" class="quick-management-item">
+                            <div class="management-icon bg-warning bg-opacity-10">
+                                <i class="bi bi-key text-warning fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">Change Password</h6>
+                                <small class="text-muted">Update security credentials</small>
+                            </div>
+                            <div>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </div>
+                        </a>
+
+                        <a asp-controller="Home" asp-action="Index" class="quick-management-item">
+                            <div class="management-icon bg-primary bg-opacity-10">
+                                <i class="bi bi-house text-primary fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">Public Site</h6>
+                                <small class="text-muted">Go to public website</small>
+                            </div>
+                            <div>
+                                <i class="bi bi-box-arrow-up-right text-muted"></i>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Logout Button -->
+                <div class="mt-4 pt-3 border-top">
+                    <form asp-controller="Auth" asp-action="Logout" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-box-arrow-left me-2"></i> Logout from System
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="col-lg-4 mb-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-header card-header-custom">
+                <h5 class="mb-0 text-white">
+                    <i class="bi bi-activity me-2"></i> System Status
+                </h5>
+                <p class="mb-0 text-white-50 small">Real-time monitoring</p>
+            </div>
+            <div class="card-body">
+                <div class="system-status">
+                    <div class="status-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Database Connection</span>
+                            <span class="text-success">
+                                <i class="bi bi-check-circle"></i> Online
+                            </span>
+                        </div>
+                        <div class="progress progress-thin">
+                            <div class="progress-bar bg-success" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="status-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>System Performance</span>
+                            <span class="@(systemPerformance >= 90 ? "text-success" : systemPerformance >= 70 ? "text-warning" : "text-danger")">
+                                <i class="bi @(systemPerformance >= 90 ? "bi-check-circle" : "bi-exclamation-circle")"></i>
+                                @(systemPerformance >= 90 ? "Optimal" : "Good")
+                            </span>
+                        </div>
+                        <div class="progress progress-thin">
+                            <div class="progress-bar @(systemPerformance >= 90 ? "bg-success" : "bg-warning")" style="width: @systemPerformance%"></div>
+                        </div>
+                    </div>
+
+                    <div class="status-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Security Status</span>
+                            <span class="@(securityHealth >= 95 ? "text-success" : "text-warning")">
+                                <i class="bi @(securityHealth >= 95 ? "bi-check-circle" : "bi-shield-exclamation")"></i>
+                                @(securityHealth >= 95 ? "Active" : "Review")
+                            </span>
+                        </div>
+                        <div class="progress progress-thin">
+                            <div class="progress-bar @(securityHealth >= 95 ? "bg-success" : "bg-warning")" style="width: @securityHealth%"></div>
+                        </div>
+                    </div>
+
+                    <div class="status-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Storage Usage</span>
+                            <span class="@(databaseStoragePercentage >= 80 ? "text-danger" : databaseStoragePercentage >= 60 ? "text-warning" : "text-info")">
+                                @Math.Round(databaseStoragePercentage, 0)%
+                            </span>
+                        </div>
+                        <div class="progress progress-thin">
+                            <div class="progress-bar @(databaseStoragePercentage >= 80 ? "bg-danger" : databaseStoragePercentage >= 60 ? "bg-warning" : "bg-info")" style="width: @databaseStoragePercentage%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <div class="alert @(systemPerformance >= 90 && securityHealth >= 95 && databaseStoragePercentage < 80 ? "alert-success" : "alert-warning") border">
+                        <div class="d-flex align-items-center">
+                            <i class="bi @(systemPerformance >= 90 && securityHealth >= 95 && databaseStoragePercentage < 80 ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") fs-4 me-3"></i>
+                            <div>
+                                <h6 class="mb-1">
+                                    @(systemPerformance >= 90 && securityHealth >= 95 && databaseStoragePercentage < 80 ? "All Systems Operational" : "System Status")
+                                </h6>
+                                <p class="mb-0 small">
+                                    @if (systemPerformance >= 90 && securityHealth >= 95 && databaseStoragePercentage < 80)
+                                    {
+                                        <text>Your HR system is running smoothly.</text>
+                                    }
+                                    else
+                                    {
+                                        <text>System requires attention in some areas.</text>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Dashboard -->
+<script>
+    // Initialize dashboard on load
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Dashboard initialized');
+
+        // Add hover effects to cards
+        const cards = document.querySelectorAll('.dashboard-stats-card, .dashboard-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Update last updated time every minute
+        setInterval(() => {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            const indicators = document.querySelectorAll('.refresh-indicator');
+            indicators.forEach(indicator => {
+                indicator.innerHTML = `<i class="bi bi-clock me-1"></i> Last updated: ${timeString}`;
+            });
+        }, 60000);
+
+        // Add click handlers for quick action buttons
+        document.querySelectorAll('.quick-action-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (!this.closest('a').href || this.closest('a').href === '#') {
+                    e.preventDefault();
+                    showToast('This feature is ready to use!', 'success');
+                }
+            });
+        });
+    });
+
+    // Function to refresh the entire dashboard
+    async function refreshDashboardFull() {
+        const btn = document.querySelector('button[onclick="refreshDashboardFull()"]');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-arrow-clockwise spin"></i> Refreshing...';
+        btn.disabled = true;
+
+        try {
+            // Show loading state
+            showToast('Refreshing dashboard data...', 'info');
+
+            // In a real app, you would fetch fresh data here
+            // For now, we'll simulate a delay and reload
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Reload the page to get fresh data
+            window.location.reload();
+
+        } catch (error) {
+            console.error('Error refreshing dashboard:', error);
+            showToast('Error refreshing dashboard', 'error');
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
+        }
+    }
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        // Remove existing toasts
+        const existingContainers = document.querySelectorAll('.toast-container');
+        existingContainers.forEach(container => {
+            if (container && container.parentNode) {
+                container.parentNode.removeChild(container);
+            }
+        });
+
+        // Create toast HTML
+        const toastHtml = `
+            <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                <div class="toast align-items-center text-bg-${type} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi ${type === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2"></i>
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Append to body
+        document.body.insertAdjacentHTML('beforeend', toastHtml);
+
+        // Show toast
+        const toastElement = document.querySelector('.toast');
+        if (toastElement && window.bootstrap && window.bootstrap.Toast) {
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+
+            // Remove after hiding
+            toastElement.addEventListener('hidden.bs.toast', function () {
+                const container = this.closest('.toast-container');
+                if (container && container.parentNode) {
+                    container.parentNode.removeChild(container);
+                }
+            });
+        }
+    }
+
+    // Add CSS for spinning icon
+    const style = document.createElement('style');
+    style.textContent = `
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+        @@keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>

@@ -1,0 +1,140 @@
+﻿@model CampusHRSystem.Models.HREmployee
+
+@{
+    ViewData["Title"] = "Employee Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-badge"></i> Employee Details
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Username:</dt>
+                        <dd class="col-sm-9">@Model.Username</dd>
+
+                        <dt class="col-sm-3">Full Name:</dt>
+                        <dd class="col-sm-9">@Model.FullName</dd>
+
+                        <dt class="col-sm-3">Gender:</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.Gender == "Male")
+                            {
+                                <span class="badge bg-info">
+                                    <i class="bi bi-gender-male"></i> Male
+                                </span>
+                            }
+                            else if (Model.Gender == "Female")
+                            {
+                                <span class="badge bg-pink" style="background-color: #e83e8c;">
+                                    <i class="bi bi-gender-female"></i> Female
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@Model.Gender</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Position:</dt>
+                        <dd class="col-sm-9">@Model.Position</dd>
+
+                        <dt class="col-sm-3">Role:</dt>
+                        <dd class="col-sm-9">
+                            @switch (Model.RoleId)
+                            {
+                                case "ADMIN":
+                                    <span class="badge bg-danger">Admin</span>
+                                    break;
+                                case "HR_MANAGER":
+                                    <span class="badge bg-primary">HR Manager</span>
+                                    break;
+                                case "CLUSTER_HEAD":
+                                    <span class="badge bg-info">Cluster Head</span>
+                                    break;
+                                case "DATA_CLERK":
+                                    <span class="badge bg-secondary">Data Clerk</span>
+                                    break;
+                                case "ACADEMIC_STAFF":
+                                    <span class="badge bg-success">Academic Staff</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-warning">@Model.RoleId</span>
+                                    break;
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Email:</dt>
+                        <dd class="col-sm-9">@Model.Email</dd>
+
+                        <dt class="col-sm-3">Phone:</dt>
+                        <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.PhoneNumber) ? "-" : Model.PhoneNumber)</dd>
+
+                        <dt class="col-sm-3">Status:</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.AccountStatus == "ACTIVE")
+                            {
+                                <span class="badge bg-success">@Model.AccountStatus</span>
+                            }
+                            else if (Model.AccountStatus == "INACTIVE")
+                            {
+                                <span class="badge bg-secondary">@Model.AccountStatus</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">@Model.AccountStatus</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Date Hired:</dt>
+                        <dd class="col-sm-9">@Model.DateHired.ToString("yyyy-MM-dd")</dd>
+
+                        <dt class="col-sm-3">Created Date:</dt>
+                        <dd class="col-sm-9">@Model.CreatedDate.ToString("yyyy-MM-dd")</dd>
+
+                        @if (Model.LastLoginDate.HasValue)
+                        {
+                            <dt class="col-sm-3">Last Login:</dt>
+                            <dd class="col-sm-9">@Model.LastLoginDate.Value.ToString("yyyy-MM-dd HH:mm")</dd>
+                        }
+
+                        @if (Model.AssignedClusterId.HasValue)
+                        {
+                            <dt class="col-sm-3">Assigned Cluster:</dt>
+                            <dd class="col-sm-9">@Model.AssignedClusterId</dd>
+                        }
+
+                        @if (Model.AssignedUnitId.HasValue)
+                        {
+                            <dt class="col-sm-3">Assigned Unit:</dt>
+                            <dd class="col-sm-9">@Model.AssignedUnitId</dd>
+                        }
+                    </dl>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@Model.UserId" class="btn btn-primary">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            @if (Model.AccountStatus == "ACTIVE")
+                            {
+                                <a asp-action="Delete" asp-route-id="@Model.UserId" class="btn btn-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

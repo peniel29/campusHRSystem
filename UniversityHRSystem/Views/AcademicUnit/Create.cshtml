@@ -1,0 +1,96 @@
+﻿@model CampusHRSystem.Models.AcademicUnit
+
+@{
+    ViewData["Title"] = "Create Academic Unit";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-building"></i> Register New Academic Unit
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" class="needs-validation" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Code" class="form-label"></label>
+                                <input asp-for="Code" class="form-control"
+                                       placeholder="e.g., CS, ENG, SENG" />
+                                <span asp-validation-for="Code" class="text-danger"></span>
+                                <div class="form-text">Unique code for the academic unit (optional)</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="UnitName" class="form-label required"></label>
+                                <input asp-for="UnitName" class="form-control"
+                                       placeholder="e.g., Computer Science Department" required />
+                                <span asp-validation-for="UnitName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="UnitType" class="form-label required"></label>
+                                <select asp-for="UnitType" class="form-select" required>
+                                    <option value="">-- Select Unit Type --</option>
+                                    <option value="UNIVERSITY">University</option>
+                                    <option value="COLLEGE">College</option>
+                                    <option value="INSTITUTE">Institute</option>
+                                    <option value="SCHOOL">School</option>
+                                    <option value="DEPARTMENT">Department</option>
+                                    <option value="PROGRAM">Program</option>
+                                </select>
+                                <span asp-validation-for="UnitType" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control"
+                                      rows="3" placeholder="Brief description of the academic unit"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to List
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Create Academic Unit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+        })()
+    </script>
+}

@@ -1,0 +1,120 @@
+﻿@model CampusHRSystem.Models.HREmployee
+
+@{
+    ViewData["Title"] = "Delete HR Employee";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Confirm Deactivation
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <h5>Are you sure you want to deactivate this employee?</h5>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle"></i>
+                        This action will deactivate the account. The record will be kept in the system but marked as inactive.
+                    </div>
+
+                    <dl class="row">
+                        <dt class="col-sm-4">Username:</dt>
+                        <dd class="col-sm-8">@Model.Username</dd>
+
+                        <dt class="col-sm-4">Full Name:</dt>
+                        <dd class="col-sm-8">@Model.FullName</dd>
+
+                        <dt class="col-sm-4">Gender:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Gender == "Male")
+                            {
+                                <span class="badge bg-info">
+                                    <i class="bi bi-gender-male"></i> Male
+                                </span>
+                            }
+                            else if (Model.Gender == "Female")
+                            {
+                                <span class="badge bg-pink" style="background-color: #e83e8c;">
+                                    <i class="bi bi-gender-female"></i> Female
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@Model.Gender</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Position:</dt>
+                        <dd class="col-sm-8">@Model.Position</dd>
+
+                        <dt class="col-sm-4">Role:</dt>
+                        <dd class="col-sm-8">
+                            @switch (Model.RoleId)
+                            {
+                                case "ADMIN":
+                                    <span class="badge bg-danger">Admin</span>
+                                    break;
+                                case "HR_MANAGER":
+                                    <span class="badge bg-primary">HR Manager</span>
+                                    break;
+                                case "CLUSTER_HEAD":
+                                    <span class="badge bg-info">Cluster Head</span>
+                                    break;
+                                case "DATA_CLERK":
+                                    <span class="badge bg-secondary">Data Clerk</span>
+                                    break;
+                                case "ACADEMIC_STAFF":
+                                    <span class="badge bg-success">Academic Staff</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-warning">@Model.RoleId</span>
+                                    break;
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Email</dd>
+
+                        <dt class="col-sm-4">Current Status:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.AccountStatus == "ACTIVE")
+                            {
+                                <span class="badge bg-success">@Model.AccountStatus</span>
+                            }
+                            else if (Model.AccountStatus == "INACTIVE")
+                            {
+                                <span class="badge bg-secondary">@Model.AccountStatus</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">@Model.AccountStatus</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Date Hired:</dt>
+                        <dd class="col-sm-8">@Model.DateHired.ToString("yyyy-MM-dd")</dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="UserId" />
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-person-x"></i> Yes, Deactivate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

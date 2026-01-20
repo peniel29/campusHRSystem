@@ -1,0 +1,80 @@
+﻿@model CampusHRSystem.Models.AcademicUnit
+
+@{
+    ViewData["Title"] = "Delete Academic Unit";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Confirm Deactivation
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <h5>Are you sure you want to deactivate this academic unit?</h5>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle"></i>
+                        This action will deactivate the academic unit. The record will be kept in the system but marked as inactive.
+                    </div>
+
+                    <dl class="row">
+                        <dt class="col-sm-4">Code:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Code) ? "-" : Model.Code)</dd>
+
+                        <dt class="col-sm-4">Unit Name:</dt>
+                        <dd class="col-sm-8">@Model.UnitName</dd>
+
+                        <dt class="col-sm-4">Type:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info">@Model.UnitType</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Description:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Description) ? "-" : Model.Description)</dd>
+
+                        <dt class="col-sm-4">Current Status:</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                var status = Model.Status ?? "ACTIVE";
+                                if (status == "ACTIVE")
+                                {
+                                    <span class="badge bg-success">@status</span>
+                                }
+                                else if (status == "INACTIVE")
+                                {
+                                    <span class="badge bg-secondary">@status</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">@status</span>
+                                }
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Created Date:</dt>
+                        <dd class="col-sm-8">@(Model.CreatedDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-building-x"></i> Yes, Deactivate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
